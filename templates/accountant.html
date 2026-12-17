@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Accountant | Shrivo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101010;
+    --text: #f4f4f4;
+    --muted: #8a8a8a;
+    --line: #2c2c2c;
+    --accent: #1800AD;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  .topbar {
+    height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand-row { display: flex; align-items: center; gap: 12px; }
+  .brand-row img { height: 28px; }
+  .tag {
+    font-size: 11px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line); padding: 4px 8px;
+  }
+  .btn {
+    height: 36px; padding: 0 14px; border: 1px solid var(--line);
+    background: transparent; color: var(--text); font-size: 13px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+  }
+  .page { max-width: 900px; margin: 0 auto; padding: 32px 18px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px; font-weight: 500; margin-bottom: 8px;
+  }
+  .lead { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+  .card {
+    border: 1px solid var(--line); background: #141414; padding: 16px;
+  }
+  .card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .card .value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <img src="/static/assets/logo.svg" alt="Shrivo">
+      <span class="tag">Accountant</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span id="userChip" style="font-size:12px;color:var(--muted)"></span>
+      <a class="btn" href="/billing">Billing</a>
+      <button class="btn" type="button" id="logoutBtn">Sign out</button>
+    </div>
+  </header>
+  <main class="page">
+    <h1>Overview</h1>
+    <p class="lead">Sales summaries in AED. Full GST-style reports come next.</p>
+    <div class="cards" id="cards"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Invoice</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+<script src="/static/js/Db.js"></script>
+<script>
+  const session = svRequireRole("accountant", "console");
+  if (!session) {}
+  document.getElementById("userChip").textContent =
+    (session.name || session.email) + " · " + session.role;
+  document.getElementById("logoutBtn").onclick = () => {
+    svLogout();
+    location.replace("/login");
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  (async function () {
+    await svSeedDefaults();
+    const invoices = await svListInvoices();
+    let paid = 0, unpaid = 0, count = invoices.length;
+    for (const inv of invoices) {
+      if (inv.status === "paid") paid += Number(inv.total) || 0;
+      else unpaid += Math.max(0, (Number(inv.total) || 0) - (Number(inv.amount_paid) || 0));
+    }
+    document.getElementById("cards").innerHTML = `
+      <div class="card"><div class="label">Invoices</div><div class="value">${count}</div></div>
+      <div class="card"><div class="label">Collected</div><div class="value">${svFormatMoney(paid)}</div></div>
+      <div class="card"><div class="label">Outstanding</div><div class="value">${svFormatMoney(unpaid)}</div></div>
+      <div class="card"><div class="label">Currency</div><div class="value">AED</div></div>`;
+    document.getElementById("rows").innerHTML = invoices.slice(0, 40).map((inv) => `
+      <tr>
+        <td>${esc(inv.invoice_number)}</td>
+        <td>${esc(inv.client_name || "Walk-in")}</td>
+        <td>${esc(inv.status)}</td>
+        <td>${svFormatMoney(inv.total)}</td>
+        <td>${esc((inv.created_at || "").slice(0, 10))}</td>
+      </tr>`).join("") || `<tr><td colspan="5" style="color:var(--muted)">No invoices yet.</td></tr>`;
+  })();
+</script>
+</body>
+</html>

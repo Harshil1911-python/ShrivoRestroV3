@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Helpline | Shrivo</title>
+<style>
+  :root { color-scheme: dark; --bg:#101010; --text:#f4f4f4; --muted:#8a8a8a; --line:#2c2c2c; --accent:#1800AD; }
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    height: 56px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+  header img { height: 28px; }
+  a.btn {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 32px 16px;
+  }
+  .card {
+    width: min(480px, 100%);
+    border: 1px solid var(--line);
+    background: #141414;
+    padding: 28px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  p { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 18px; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .row span { color: var(--muted); }
+  .row strong { font-weight: 650; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="/static/assets/logo.svg" alt="Shrivo">
+    <a class="btn" href="/billing">Back to billing</a>
+  </header>
+  <main>
+    <div class="card">
+      <h1>Helpline</h1>
+      <p>Support for Shrivo POS cashiers and console operators. Replace these numbers with your hotel support contacts.</p>
+      <div class="row"><span>Floor support</span><strong>+971 00 000 0001</strong></div>
+      <div class="row"><span>IT / POS</span><strong>+971 00 000 0002</strong></div>
+      <div class="row"><span>Manager on duty</span><strong>+971 00 000 0003</strong></div>
+      <div class="row"><span>Email</span><strong>help@shrivo.local</strong></div>
+    </div>
+  </main>
+</body>
+</html>

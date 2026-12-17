@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>Sign in | Shrivo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101010;
+    --text: #f6f6f6;
+    --muted: #929292;
+    --line: #343434;
+    --accent: #1800AD;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100vh;
+    padding: 30px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .layout {
+    width: 100%;
+    max-width: 1760px;
+    min-height: calc(100vh - 60px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(390px, .88fr) minmax(520px, 1.42fr);
+    gap: clamp(52px, 7vw, 116px);
+    align-items: stretch;
+  }
+  .login-panel {
+    width: min(100%, 500px);
+    justify-self: center;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 34px 0;
+  }
+  .brand {
+    display: block;
+    width: 250px;
+    max-width: 72%;
+    height: auto;
+    margin: 0 0 38px;
+  }
+  .brand-logo { display: block; width: 100%; height: auto; overflow: visible; }
+  h1 {
+    margin: 0 0 13px;
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 2.4vw, 37px);
+    line-height: 1.2;
+    letter-spacing: -.85px;
+    font-weight: 500;
+  }
+  .subtitle {
+    margin: 0 0 40px;
+    color: #a0a0a0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .login-form { display: grid; gap: 16px; }
+  .field {
+    width: 100%;
+    height: 62px;
+    padding: 0 19px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    outline: none;
+    background: #080808;
+    color: #f4f4f4;
+    font: inherit;
+    font-size: 16px;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .field::placeholder { color: #898989; opacity: 1; }
+  .field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgb(92 130 246 / 15%);
+    background: #0b0b0b;
+  }
+  .password-wrap { position: relative; }
+  .password-wrap .field { padding-right: 58px; }
+  .eye-toggle {
+    position: absolute;
+    top: 50%;
+    right: 17px;
+    width: 25px;
+    height: 25px;
+    padding: 2px;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #a6a6a6;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .eye-toggle:hover { color: white; }
+  .eye-toggle svg { width: 20px; height: 20px; display: block; }
+  .eye-toggle .eye-off { display: none; }
+  .eye-toggle[aria-pressed="true"] .eye-on { display: none; }
+  .eye-toggle[aria-pressed="true"] .eye-off { display: block; }
+  .proceed {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    height: 62px;
+    margin-top: 3px;
+    border: 1px solid var(--accent);
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .1px;
+    cursor: pointer;
+    transition: color .25s ease, border-color .25s ease;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    z-index: 2;
+  }
+  .proceed::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .42s cubic-bezier(.22,.75,.25,1);
+  }
+  .proceed:hover::before, .proceed:focus-visible::before,
+  .proceed:active::before { transform: scaleX(1); }
+  .proceed:hover, .proceed:focus-visible { border-color: var(--accent); }
+  .proceed:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .proceed:disabled { opacity: .7; cursor: wait; }
+  .terms {
+    margin: 39px 0 0;
+    color: #858585;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .terms a { color: #b4b4b4; text-decoration: underline; text-underline-offset: 2px; }
+
+  .visual-panel {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 60px);
+    min-height: 520px;
+    border: 1px solid var(--line);
+    background: #0a0a0a;
+    overflow: hidden;
+    justify-self: stretch;
+    align-self: stretch;
+  }
+  .slides, .slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .slide {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    display: block;
+  }
+  .slide.active { opacity: 1; }
+  .visual-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(16,16,16,0.15), transparent 30%);
+  }
+
+
+  @media (max-width: 1100px) {
+    body { padding: 18px; }
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      min-height: calc(100vh - 36px);
+    }
+    .visual-panel {
+      order: -1;
+      width: 100%;
+      min-height: 30vh;
+      height: 30vh;
+    }
+    .login-panel { max-width: 480px; padding: 12px 0 24px; }
+  }
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .brand { width: 190px; margin-bottom: 42px; }
+    h1 { font-size: 28px; }
+  }
+
+
+  .form-msg {
+    min-height: 18px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #e25555;
+    text-align: center;
+  }
+  .lock-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.72);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    pointer-events: none;
+  }
+  .lock-overlay.show {
+    display: flex;
+    pointer-events: auto;
+  }
+  .lock-box {
+    width: min(100%, 420px);
+    background: #101010;
+    border: 1px solid #343434;
+    padding: 32px 28px;
+    text-align: center;
+  }
+  .lock-box h2 {
+    margin: 0 0 10px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: #f6f6f6;
+  }
+  .lock-box p {
+    margin: 0;
+    color: #a0a0a0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .lock-timer {
+    margin-top: 18px;
+    font-variant-numeric: tabular-nums;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #f6f6f6;
+  }
+  .lock-timer span {
+    color: #a0a0a0;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin: 0 4px;
+  }
+  @keyframes fieldShake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-8px); }
+    30% { transform: translateX(8px); }
+    45% { transform: translateX(-6px); }
+    60% { transform: translateX(6px); }
+    75% { transform: translateX(-3px); }
+    90% { transform: translateX(3px); }
+  }
+  .login-form.shake-fields .field {
+    border-color: #6a2020;
+    animation: fieldShake 0.45s ease;
+  }
+
+</style>
+</head>
+<body>
+<div class="lock-overlay" id="lockOverlay" aria-live="polite">
+  <div class="lock-box">
+    <h2>Rate limited</h2>
+    <p>Too many sign-in attempts. Please wait and try again after the timer ends.</p>
+    <div class="lock-timer" id="lockTimer" aria-live="polite">05<span>m</span>00<span>s</span></div>
+  </div>
+</div>
+<main class="layout">
+  <section class="login-panel" aria-label="Shrivo sign in">
+    <a class="brand" href="/" aria-label="Shrivo home">
+      <svg class="brand-logo" aria-label="Shrivo" xmlns="http://www.w3.org/2000/svg" viewBox="280 780 1450 450" role="img" aria-label="Shrivo"><defs><mask id="shrivo-o-cutout" maskUnits="userSpaceOnUse" x="280" y="780" width="1450" height="450"><rect x="280" y="780" width="1450" height="450" fill="white"/><path d="M1542.69,889.63c1.45,.76,2.89,1.55,4.31,2.37c.78,.4,1.55,.8,2.35,1.21c7.55,4.14,13.6,9.77,19.65,15.79c.48,.48,.96,.96,1.46,1.45c33.33,33.51,65.32,83.86,80.54,128.55c.24,.66,.47,1.31,.71,1.99c4.31,12.1,7.03,25.06,2.79,37.64c-2.38,4.96-6.04,8.24-10.5,11.37c-.77,.55-1.53,1.09-2.32,1.65c-5.39,2.71-11.83,2.35-17.68,1.35c-19.97-6.88-35.35-24.74-47.66-41.22c-1.32-1.75-2.66-3.48-4.02-5.2c-27.47-35.27-69.83-90.85-65.08-137.94c1.21-7.09,4.48-11.86,9.92-16.47c7.79-5.41,16.73-6.21,25.53-2.54Z" fill="black"/></mask></defs>
+<path d="M623,811c3.67,0,7.33,0,11,0c0,24,0,48,0,72c5-2.67,10-5.33,15-8c26.32-10.53,55.17-8.86,81.25,1.93c23.74,10.48,40.85,27.75,50.54,51.75c7.63,20.85,6.62,44,3.21,65.63c-1.59,10.26-2.44,20.32-2.5,30.69c-.02,1.21-.04,2.42-.05,3.67c.07,11.41,2.21,22.99,10.55,31.33c8.77,7.46,14.04,7,26,7c0-65.33,0-130.67,0-196c3.67,0,7.33,0,11,0c.1,1.61,.21,3.22,.31,4.88c.8,8.6,2.5,17.66,9.36,23.56c8.87,6.67,20.84,5.3,31.45,4.25c2.36-.43,4.59-.98,6.88-1.69c.77-.23,1.53-.47,2.32-.71c10.35-3.65,19.29-10.55,28.12-16.9c13.29-9.56,26.21-17.01,43-16.89c.95,.01,1.89,.01,2.87,.02c17.31,.43,33,5.46,45.32,17.98c.88,.94,1.77,1.87,2.69,2.84c5.63,5.59,11.83,10.76,19.93,10.97c5.11-.06,7.9-.73,11.75-4.31c4.94-5.8,6.03-10.16,6.56-17.75c.15-2.06,.29-4.12,.44-6.25c4.33,0,8.67,0,13,0c.75,64.83,.75,64.83-18.91,85.17c-3.43,3.01-6.93,5.01-11.09,6.83c-.79,.39-1.58,.78-2.39,1.19c-11.89,5.01-28.71,5.05-40.92,.94c-15.7-7.47-22.57-21.27-28.13-36.83c-.57-1.63-1.14-3.26-1.71-4.9c-1.33-3.75-2.71-7.48-4.1-11.21c-.23-.64-.47-1.28-.71-1.94c-2.65-7.12-5.55-14.65-12.41-18.62c-4.63-1.11-8.12-1.45-12.38,.87c-5.06,5.62-5.69,12.09-5.65,19.32c-.01,.85-.01,1.7-.02,2.58c-.02,2.84-.01,5.67-.01,8.51c-.01,2.04-.02,4.08-.03,6.12c-.03,5.53-.04,11.05-.05,16.58c-.01,5.78-.03,11.56-.06,17.34c-.04,10.94-.07,21.88-.09,32.82c-.03,14.79-.09,29.57-.14,44.36c-.09,23.29-.14,46.58-.2,69.87c-32,0-64,0-96,0c0-8.33,0-16.67,0-25c-1.98,1.32-3.96,2.64-6,4c-10.64,6.93-22.05,12.68-34,17c-.72,.27-1.44,.55-2.18,.83c-17.18,6.22-39.26,7.05-56.14-.27c-7.61-3.81-13.71-8.53-19.68-14.56c-.55-.52-1.1-1.03-1.67-1.57c-16.36-16.8-16.64-41.39-16.49-63.18c.16-9.82,1.01-19.5,2.16-29.25c.12-1.01,.24-2.02,.36-3.06c2.13-18.1,2.13-18.1,3.17-23.85c1.61-9.09,1.84-18.02,1.84-27.23c0-2.59,.04-5.19,.08-7.78c.09-13.8-.4-30.48-10.45-41.08c-5.98-5.35-11.17-6.38-18.98-6.27c-6.73,.61-12.92,2.53-17.52,7.65c-.87,1.18-1.7,2.39-2.5,3.62c-.58,.89-1.15,1.77-1.75,2.69c-4.13,10.93-3.56,22.8-3.57,34.3c-.01,1.89-.02,3.78-.03,5.68c-.03,5.1-.04,10.21-.05,15.32c-.02,5.35-.05,10.7-.07,16.04c-.05,10.12-.09,20.23-.12,30.35c-.04,13.68-.11,27.35-.17,41.03c-.09,21.53-.16,43.06-.24,64.59c-32,0-64,0-96,0c-.09-30.02-.16-60.04-.2-90.07c-.01-3.54-.01-7.09-.02-10.64c0-.35,0-.35,0-2.14c-.02-11.42-.05-22.84-.09-34.27c-.04-11.72-.06-23.45-.07-35.18c0-6.58-.01-13.17-.04-19.75c-.03-6.2-.04-12.4-.03-18.6c0-2.27-.01-4.55-.03-6.82c-.02-3.11-.01-6.22,0-9.33c-.01-.89-.02-1.79-.04-2.71c.08-8.1,2.23-15.3,7.77-21.36c7.23-6.58,16.21-9.07,25.72-10.39c1.56-.24,3.11-.47,4.67-.71c2.42-.36,4.83-.71,7.25-1.05c11.32-1.58,24.01-3.53,32.25-12.25c5.16-7.03,7.08-15.19,7.86-23.73Z" fill="#1800AD"/>
+<path d="M1580.13,868.69c.81,0,1.63,0,2.47,0c18.12,.07,34.29,2.25,51.4,8.31c.58,.2,.58,.2,3.5,1.22c28.2,10.33,50.94,30.99,64.5,57.78c6.72,14.88,10.6,30.68,11,47c.03,.83,.06,1.67,.09,2.52c1.17,32.96-8.32,63.54-30.69,88.36c-23.13,23.9-57.04,38.45-90.3,39.3c-42.07,.65-79.01-8.35-110.1-38.18c-10.11-10.39-16.92-21.96-23-35c-.53-1.13-1.06-2.27-1.61-3.43c-1.6-4.11-2.56-8.14-3.45-12.44c-.16-.76-.32-1.51-.49-2.28c-.32-1.53-.64-3.05-.96-4.58c-.32-1.49-.67-2.97-1.05-4.45c-1.52-6.05-1.71-11.79-1.63-18.01c.01-1.01,.02-2.03,.03-3.08c.04-2.91,.09-5.82,.16-8.73c.01-.35,.01-.35,.04-2.15c.66-25.99,11.13-50.32,27.96-69.85c.6-.75,1.2-1.49,1.82-2.26c23.96-28.78,64.26-40.22,100.31-40.05Z" mask="url(#shrivo-o-cutout)" fill="#1901AD"/>
+<path d="M410,812c.96,.28,1.93,.55,2.92,.84c11.87,3.9,22.86,10.65,33.33,17.35c12.22,7.72,22.1,12.67,36.75,10.81c4.98-1.45,8.6-4.11,12-8c3.27-7.07,4.55-14.28,5-22c3.3,0,6.6,0,10,0c1.88,5.63,1.2,11.79,1.19,17.69c0,.7,0,1.41,0,2.13c-.06,23.84-3.58,48.72-20.19,67.18c-.33,.37-.33,.37-2.02,2.26c-13.04,13.81-31.26,19.55-49.98,20.12c-20.63-.73-35.1-8.58-50-22.38c-.73-.66-1.45-1.31-2.2-1.99c-4.68-4.43-8.58-9.42-12.51-14.51c-3.68-4.77-7.52-9.38-11.44-13.94c-2.62-3.06-5.09-6.19-7.47-9.43c-5-6.51-11.5-11.7-19.38-14.13c-6.39-.71-10.64,.44-16,4c-6.64,5.92-6.64,5.92-7.41,10.35c-.33,9.7,3.49,15.75,9.97,22.71c22.74,21.45,55.03,31.72,84.24,40.64c39.79,12.19,84.92,28.56,106.2,67.3c4.85,10.24,6.34,19.5,6.31,30.75c.02,1.1,.03,2.21,.05,3.34c.02,23.87-11.5,44.82-27.73,61.6c-7.39,7.23-15.52,12.53-24.63,17.31c-.75,.42-1.49,.84-2.26,1.28c-21.72,11.79-49.44,12.21-72.74,5.72c-14.74-4.7-28.59-12.61-41.89-20.42c-11.29-6.63-20.78-10.27-34.11-8.58c-5.59,1.8-9.78,3.99-13,9c-3.16,6.69-3.64,13.7-4,21c-3.3,0-6.6,0-10,0c-1.85-16.07-2.4-33.11,1-49c.12-.6,.12-.6,.74-3.61c3.9-16.62,12.29-34.07,26.82-43.96c18.52-10.87,37.08-15.49,58.51-11.25c10.02,2.8,18.82,7.37,26.93,13.82c1.03,.81,2.06,1.63,3.12,2.47c7.7,6.24,14.35,13.09,20.88,20.53c1.58,1.75,3.16,3.5,4.75,5.25c2.57,2.86,5.11,5.73,7.63,8.63c1.2,1.37,2.41,2.75,3.62,4.12c.85,.97,1.69,1.95,2.56,2.95c5.25,5.96,10.41,11.18,17.44,15.05c.65,.37,1.29,.74,1.96,1.13c4.47,1.91,9.71,1.62,14.29,.15c4.35-2.04,7.63-4.59,10.75-8.28c.9-2.71,1.19-4.5,1.25-7.31c.01-.37,.01-.37,.08-2.24c-1.04-7.75-7.16-13.1-12.33-18.45c-.62-.66-1.25-1.32-1.89-2c-14.9-14.51-36.67-23.53-55.87-30.83c-.45-.17-.45-.17-2.74-1.04c-8.97-3.37-18.07-6.32-27.21-9.2C313.77,972.36,313.77,972.36,296,939c-1.82-3.95-3.45-7.94-5-12c-.33-.78-.66-1.55-1-2.35c-7.17-18.91-4.11-42.08,3.69-60.12c7.72-17.07,19.84-30.07,35.31-40.53c.64-.46,1.28-.92,1.95-1.39C353.73,807.07,384.12,804.44,410,812Z" fill="#1901AD"/>
+<path d="M1282,882c14.64,12.37,22.3,30.1,24,49c1.32,21.19-1.1,41.94-3.74,62.92c-2.36,18.85-4.31,37.45-4.38,56.46c-.01,.99-.01,1.99-.02,3.02c.03,12.72,.69,26.35,9.14,36.6c5.49,5.06,9.99,6.36,17.32,6.19c11.45-.8,20.89-4.57,28.68-13.19c6.26-8.5,9.46-17.89,12-28c.17-.65,.33-1.3,.5-1.97c10.28-42.48-3.53-94.59-23.58-132.29c-.84-1.59-1.66-3.19-2.48-4.79c-3.55-6.8-7.74-12.9-12.44-18.95c-.79-1.02-1.57-2.03-2.38-3.08c-6.89-8.59-14.48-14.91-23.62-20.92c0-.33,0-.66,0-1c42.33,0,84.67,0,127,0c6.44,12.88,10.09,23.79,10.24,38.15c.01,.77,.02,1.54,.03,2.33c.02,2.49,.03,4.97,.04,7.46c.01,.85,.01,1.7,.01,2.57c.01,13.33-.98,26.01-3.81,39.07c-.47,2.25-.87,4.49-1.23,6.76c-1.71,10.57-4.8,20.55-8.28,30.66c-.27,.78-.54,1.57-.81,2.37c-14.35,41.39-37.1,80.46-76.81,101.76c-10.7,5.18-22.46,8.6-34.38,8.87c-.88,.05-1.77,.1-2.68,.15c-30.16,1-59.12-7.17-81.81-27.37c-16.76-16.02-26.08-39.48-26.85-62.49c-.03-2.41-.04-4.82-.03-7.23c-.01-1.3-.01-2.6-.01-3.94c.07-10.25,1.34-20.13,2.94-30.25c1.35-8.94,1.82-17.66,1.82-26.68c0-1.21,0-2.41,0-3.65c-.14-10.94-1.86-21.53-9.53-29.88c-6.88-6.32-12.06-8.25-21.42-8.11c-8.04,1.05-14.59,6.08-20.43,11.45c-3.81-1.5-5.54-3.8-8-7c21.1-23.71,46.38-40.85,78-47c.94-.19,1.87-.37,2.84-.57c19.28-2.64,38.42,.77,54.16,12.57Z" fill="#1901AD"/>
+<path d="M1071,904c2.64,1.98,5.28,3.96,8,6c14.86,9.75,32.36,12.21,49.54,14.98c26.61,4.34,26.61,4.34,34.21,14.4c3.62,5.09,4.5,10.3,4.49,16.45c0,.67,0,1.33,.01,2.01c0,2.21-.01,4.41-.02,6.62c0,1.59,0,3.17,0,4.76c0,4.3-.01,8.6-.03,12.9c-.01,4.5-.01,8.99-.01,13.49c-.01,8.51-.03,17.02-.05,25.53c-.02,11.5-.03,23-.04,34.51c-.02,18.11-.06,36.23-.1,54.35c-32,0-64,0-96,0c0-68.67,0-137.33,0-206Z" fill="#1800AD"/>
+<path d="M1118.56,807.75c.52-.01,.52-.01,3.14-.06c15.37-.08,28.95,5.3,40.11,15.94c10.58,11.44,14.55,24.98,14.19,40.37c-1.47,14.62-6.93,27.15-18,37c-12.33,9.19-26.78,13.23-42,12c-.65-.05-1.3-.09-1.97-.14c-17.67-1.31-30.34-7.75-42.02-21.11c-3.31-4.53-5.21-9.46-7.01-14.75c-.18-.45-.18-.45-1.11-2.73c-3.11-11.38-2.05-25.73,3.11-36.27c.5-1.02,1-2.05,1.51-3.11c7.63-14.28,19.48-21.07,34.49-25.89c5.1-1.5,10.28-1.22,15.56-1.25Z" fill="#1901AD"/>
+</svg>
+    </a>
+
+    <h1>We're Glad to Serve You Again.</h1>
+    <p class="subtitle">Sign in to access your account.</p>
+
+    <form class="login-form" id="loginForm">
+      <input class="field" type="text" name="manifestId" autocomplete="username"
+             placeholder="Enter Manifest Id" aria-label="Manifest ID" required>
+
+      <div class="password-wrap">
+        <input class="field" id="manifestCode" type="password" name="manifestCode"
+               autocomplete="current-password" placeholder="Enter Manifest Code"
+               aria-label="Manifest Code" required>
+        <button class="eye-toggle" id="toggleCode" type="button"
+                aria-label="Show manifest code" aria-controls="manifestCode"
+                aria-pressed="false">
+          <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.2 12s3.5-6.2 9.8-6.2 9.8 6.2 9.8 6.2-3.5 6.2-9.8 6.2S2.2 12 2.2 12Z"/>
+            <circle cx="12" cy="12" r="2.8"/>
+          </svg>
+          <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 3 18 18M10.6 5.9A10.8 10.8 0 0 1 12 5.8c6.3 0 9.8 6.2 9.8 6.2a17 17 0 0 1-3.1 3.6M6.2 6.2C3.6 7.8 2.2 12 2.2 12s3.5 6.2 9.8 6.2c1.1 0 2.1-.2 3-.5"/>
+            <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="proceed" type="submit" id="proceedButton">Authorize Operation</button>
+      <div class="form-msg" id="loginMsg" role="alert"></div>
+    </form>
+
+    <p class="terms">
+      By continuing, you agree to our
+      <a href="/terms" target="_blank" rel="noopener">Terms</a>
+      and
+      <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.
+    </p>
+  </section>
+
+  <section class="visual-panel" aria-label="Featured images">
+    <div class="slides">
+      <img class="slide active" src="/static/assets/image1.jpg" alt="">
+      <img class="slide" src="/static/assets/image2.jpg" alt="">
+      <img class="slide" src="/static/assets/image3.jpg" alt="">
+      <img class="slide" src="/static/assets/image4.jpg" alt="">
+    </div>
+  </section>
+</main>
+
+<script src="/static/js/Db.js"></script>
+<script>
+
+
+  const codeInput = document.getElementById("manifestCode");
+  const eyeButton = document.getElementById("toggleCode");
+  eyeButton.addEventListener("click", () => {
+    const reveal = codeInput.type === "password";
+    codeInput.type = reveal ? "text" : "password";
+    eyeButton.setAttribute("aria-pressed", String(reveal));
+    eyeButton.setAttribute("aria-label", reveal ? "Hide manifest code" : "Show manifest code");
+  });
+
+  const LOCK_KEY = "sv_login_lock";
+  const FAIL_KEY = "sv_login_fails";
+  const MAX_FAILS = 5;
+  const LOCK_MS = 5 * 60 * 1000;
+  const formEl = document.getElementById("loginForm");
+  let timerInterval = null;
+
+  function readLock() {
+    try {
+      const raw = localStorage.getItem(LOCK_KEY);
+      if (!raw) return null;
+      const until = Number(raw);
+      if (!until || until <= Date.now()) {
+        localStorage.removeItem(LOCK_KEY);
+        localStorage.removeItem(FAIL_KEY);
+        return null;
+      }
+      return until;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readFails() {
+    try {
+      return Math.max(0, parseInt(localStorage.getItem(FAIL_KEY) || "0", 10) || 0);
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function writeFails(n) {
+    try { localStorage.setItem(FAIL_KEY, String(n)); } catch (e) {}
+  }
+
+  function setLock() {
+    try { localStorage.setItem(LOCK_KEY, String(Date.now() + LOCK_MS)); } catch (e) {}
+  }
+
+  function clearFails() {
+    try {
+      localStorage.removeItem(FAIL_KEY);
+      localStorage.removeItem(LOCK_KEY);
+    } catch (e) {}
+  }
+
+  function formatRemain(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    const mm = String(m).padStart(2, "0");
+    const ss = String(s).padStart(2, "0");
+    return mm + "<span>m</span>" + ss + "<span>s</span>";
+  }
+
+  function updateTimerDisplay(until) {
+    const el = document.getElementById("lockTimer");
+    if (!el || !until) return;
+    el.innerHTML = formatRemain(until - Date.now());
+  }
+
+  function startTimer(until) {
+    if (timerInterval) clearInterval(timerInterval);
+    updateTimerDisplay(until);
+    timerInterval = setInterval(() => {
+      const left = until - Date.now();
+      if (left <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        clearFails();
+        hideLock();
+        return;
+      }
+      updateTimerDisplay(until);
+    }, 250);
+  }
+
+  function showLock() {
+    document.getElementById("lockOverlay").classList.add("show");
+    const btn = document.getElementById("proceedButton");
+    btn.disabled = true;
+    const until = readLock();
+    if (until) startTimer(until);
+  }
+
+  function hideLock() {
+    document.getElementById("lockOverlay").classList.remove("show");
+    document.getElementById("proceedButton").disabled = false;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function shakeFields() {
+    formEl.classList.remove("shake-fields");
+    void formEl.offsetWidth;
+    formEl.classList.add("shake-fields");
+    codeInput.value = "";
+    setTimeout(() => formEl.classList.remove("shake-fields"), 500);
+  }
+
+  function checkLockOnLoad() {
+    const until = readLock();
+    if (until) showLock();
+    else hideLock();
+  }
+
+  (async function autoResume() {
+    checkLockOnLoad();
+    try {
+      await svSeedDefaults();
+      const s = svGetSession();
+      if (s && s.email && !readLock()) {
+        window.location.replace(svRoleHome(s.role));
+      }
+    } catch (e) {}
+  })();
+
+  document.getElementById("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = document.getElementById("proceedButton");
+    const msg = document.getElementById("loginMsg");
+    msg.textContent = "";
+
+    if (readLock()) {
+      showLock();
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Onboarding";
+
+    const email = (document.querySelector('input[name="manifestId"]') || {}).value || "";
+    const password = codeInput.value;
+
+    try {
+      const res = await svLogin(email.trim(), password);
+      if (!res.ok) {
+        const fails = readFails() + 1;
+        writeFails(fails);
+        shakeFields();
+        if (fails >= MAX_FAILS) {
+          setLock();
+          showLock();
+          button.textContent = "Authorize Operation";
+          return;
+        }
+        msg.textContent = res.error || "Invalid credentials.";
+        button.disabled = false;
+        button.textContent = "Authorize Operation";
+        return;
+      }
+      clearFails();
+      window.location.replace(svRoleHome(res.user.role));
+    } catch (err) {
+      shakeFields();
+      msg.textContent = "Something went wrong. Try again.";
+      button.disabled = false;
+      button.textContent = "Authorize Operation";
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkLockOnLoad();
+  });
+
+  // Hide missing local images cleanly instead of showing a broken-image icon.
+  const slides = [...document.querySelectorAll(".slide")];
+  slides.forEach((slide) => {
+    slide.addEventListener("error", () => { slide.style.display = "none"; });
+  });
+
+  let activeIndex = 0;
+  window.setInterval(() => {
+    if (!slides.length) return;
+    const visible = slides.filter((s) => s.style.display !== "none");
+    if (!visible.length) return;
+    slides.forEach((s) => s.classList.remove("active"));
+    activeIndex = (activeIndex + 1) % visible.length;
+    visible[activeIndex].classList.add("active");
+  }, 2000);
+</script>
+</body>
+</html>

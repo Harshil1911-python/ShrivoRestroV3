@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>Users | Shrivo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101010;
+    --panel: #141414;
+    --card: #181818;
+    --text: #f4f4f4;
+    --muted: #8a8a8a;
+    --line: #2c2c2c;
+    --accent: #1800AD;
+    --ok: #1fa97a;
+    --bad: #d64545;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  .topbar {
+    height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+    background: #0e0e0e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 12px; }
+  .brand-row img { height: 28px; width: auto; display: block; }
+  .brand-row .tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 4px 8px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    background: #121212;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+  }
+  .btn:hover { border-color: #444; }
+  .btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-ghost { background: transparent; }
+  .btn-danger { border-color: #5a2020; color: #f0a0a0; }
+  .user-chip { font-size: 12px; color: var(--muted); padding: 0 8px; }
+
+  .page {
+    flex: 1;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 28px 18px 48px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -.4px;
+    margin-bottom: 6px;
+  }
+  .lead { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 18px;
+  }
+  .panel h2 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .form { display: grid; gap: 12px; }
+  .field {
+    height: 44px;
+    width: 100%;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: #0a0a0a;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .field:focus { outline: none; border-color: var(--accent); }
+  .field::placeholder { color: #666; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .form-group { display: grid; gap: 0; }
+  .msg {
+    min-height: 18px;
+    font-size: 13px;
+    color: var(--bad);
+  }
+  .msg.ok { color: var(--ok); }
+
+  .table-wrap { overflow: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .role-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .role-pill.console { border-color: var(--accent); color: #c8c0ff; }
+  .role-pill.billing { border-color: #2a5a3a; color: #8fd4a8; }
+  .role-pill.accountant { border-color: #5a4a20; color: #e0c878; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row-actions .btn { height: 30px; font-size: 12px; padding: 0 10px; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a1a;
+    border: 1px solid var(--line);
+    padding: 12px 18px;
+    font-size: 13px;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .toast.show { opacity: 1; }
+  .toast.ok { border-color: var(--ok); }
+  .toast.err { border-color: var(--bad); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <img src="/static/assets/logo.svg" alt="Shrivo">
+      <span class="tag">Users</span>
+    </div>
+    <div class="top-actions">
+      <span class="user-chip" id="userChip"></span>
+      <a class="btn btn-ghost" href="/billing">Billing</a>
+      <button class="btn btn-ghost" type="button" id="logoutBtn">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1>Team access</h1>
+    <p class="lead">Create billing and accountant accounts. Currency is AED across the system.</p>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>Create user</h2>
+        <form class="form" id="createForm">
+          <div class="form-group">
+            <label for="name">Display name</label>
+            <input class="field" id="name" name="name" type="text" placeholder="Display name" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input class="field" id="email" name="email" type="email" placeholder="user@company.com" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input class="field" id="password" name="password" type="text" placeholder="Temporary password" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="role">Role</label>
+            <select class="field" id="role" name="role">
+              <option value="billing">Billing</option>
+              <option value="accountant">Accountant</option>
+              <option value="console">Console</option>
+            </select>
+          </div>
+          <button class="btn btn-accent" type="submit" style="height:44px;justify-content:center">Create user</button>
+          <div class="msg" id="formMsg"></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Roles</h2>
+        <div style="display:grid;gap:14px;font-size:13px;color:var(--muted);line-height:1.5">
+          <div>
+            <strong style="color:var(--text)">Console</strong><br>
+            Full control. Manage users, open billing, configure the system.
+          </div>
+          <div>
+            <strong style="color:var(--text)">Billing</strong><br>
+            Point of sale, invoices, cart, payments in AED.
+          </div>
+          <div>
+            <strong style="color:var(--text)">Accountant</strong><br>
+            Reports and financial views (panel expands next).
+          </div>
+          <div style="margin-top:8px;padding-top:12px;border-top:1px solid var(--line)">
+            Primary account<br>
+            <code style="color:#c8c0ff">console@shrivo.com</code> · <code style="color:#c8c0ff">Shrivo@1234</code>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>All users</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script src="/static/js/Db.js"></script>
+<script>
+  const session = svRequireRole("console");
+  if (!session) { /* redirected */ }
+
+  document.getElementById("userChip").textContent =
+    (session.name || session.email) + " · console";
+
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    svLogout();
+    window.location.replace("/login");
+  });
+
+  function toast(msg, type) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "toast show " + (type || "");
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(() => { el.className = "toast"; }, 2200);
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function refreshUsers() {
+    const users = await svListUsers();
+    const tbody = document.getElementById("userRows");
+    tbody.innerHTML = users.map((u) => {
+      const locked = u.email === "console@shrivo.com";
+      return `
+        <tr>
+          <td>${escapeHtml(u.name || "—")}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="role-pill ${escapeHtml(u.role)}">${escapeHtml(u.role)}</span></td>
+          <td>${u.active ? "Active" : "Disabled"}</td>
+          <td>
+            <div class="row-actions">
+              <button class="btn" type="button" data-act="toggle" data-email="${escapeHtml(u.email)}" ${locked ? "disabled" : ""}>
+                ${u.active ? "Disable" : "Enable"}
+              </button>
+              <button class="btn btn-danger" type="button" data-act="delete" data-email="${escapeHtml(u.email)}" ${locked ? "disabled" : ""}>
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    }).join("");
+
+    tbody.querySelectorAll("[data-act]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const email = btn.dataset.email;
+        if (btn.dataset.act === "delete") {
+          if (!confirm("Delete " + email + "?")) return;
+          const res = await svDeleteUser(email);
+          if (!res.ok) return toast(res.error || "Failed", "err");
+          toast("Deleted", "ok");
+          refreshUsers();
+        }
+        if (btn.dataset.act === "toggle") {
+          const users = await svListUsers();
+          const u = users.find((x) => x.email === email);
+          if (!u) return;
+          const res = await svUpdateUser(email, { active: u.active ? 0 : 1 });
+          if (!res.ok) return toast(res.error || "Failed", "err");
+          toast(u.active ? "Disabled" : "Enabled", "ok");
+          refreshUsers();
+        }
+      });
+    });
+  }
+
+  document.getElementById("createForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("formMsg");
+    msg.textContent = "";
+    msg.className = "msg";
+    const res = await svCreateUser({
+      name: document.getElementById("name").value,
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value,
+      role: document.getElementById("role").value,
+    });
+    if (!res.ok) {
+      msg.textContent = res.error || "Could not create user.";
+      return;
+    }
+    msg.textContent = "User created.";
+    msg.className = "msg ok";
+    e.target.reset();
+    document.getElementById("role").value = "billing";
+    refreshUsers();
+  });
+
+  (async function init() {
+    await svSeedDefaults();
+    await refreshUsers();
+  })();
+</script>
+</body>
+</html>
